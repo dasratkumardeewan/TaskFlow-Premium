@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Premium To-Do</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── CONFIRMATION MODAL ── -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-icon">⚠</div>
+      <h3 id="modal-title">Delete Task?</h3>
+      <p id="modal-message">This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn-secondary">Cancel</button>
+        <button id="modal-confirm" class="btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOAST ── -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">TaskFlow</span>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" title="Toggle light/dark mode">
+        <span class="theme-icon" id="theme-icon">☀</span>
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-panel">
+      <div class="stat-card">
+        <span class="stat-num" id="stat-total">0</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-card accent">
+        <span class="stat-num" id="stat-pending">0</span>
+        <span class="stat-label">Pending</span>
+      </div>
+      <div class="stat-card success">
+        <span class="stat-num" id="stat-done">0</span>
+        <span class="stat-label">Done</span>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span>Progress</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-bar"></div>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <nav class="category-nav" aria-label="Categories">
+      <p class="nav-label">Categories</p>
+      <ul id="category-list" class="cat-list">
+        <li class="cat-item active" data-cat="all">
+          <span class="cat-dot" style="background:var(--accent)"></span>All Tasks
+          <span class="cat-count" id="cat-count-all">0</span>
+        </li>
+        <li class="cat-item" data-cat="work">
+          <span class="cat-dot" style="background:#60a5fa"></span>Work
+          <span class="cat-count" id="cat-count-work">0</span>
+        </li>
+        <li class="cat-item" data-cat="personal">
+          <span class="cat-dot" style="background:#34d399"></span>Personal
+          <span class="cat-count" id="cat-count-personal">0</span>
+        </li>
+        <li class="cat-item" data-cat="health">
+          <span class="cat-dot" style="background:#f87171"></span>Health
+          <span class="cat-count" id="cat-count-health">0</span>
+        </li>
+        <li class="cat-item" data-cat="finance">
+          <span class="cat-dot" style="background:#a78bfa"></span>Finance
+          <span class="cat-count" id="cat-count-finance">0</span>
+        </li>
+        <li class="cat-item" data-cat="other">
+          <span class="cat-dot" style="background:#fb923c"></span>Other
+          <span class="cat-count" id="cat-count-other">0</span>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Keyboard shortcuts -->
+    <div class="shortcuts-panel">
+      <p class="nav-label">Shortcuts</p>
+      <div class="shortcut-row"><kbd>Enter</kbd><span>Add task</span></div>
+      <div class="shortcut-row"><kbd>Esc</kbd><span>Cancel edit</span></div>
+      <div class="shortcut-row"><kbd>Ctrl+F</kbd><span>Search</span></div>
+      <div class="shortcut-row"><kbd>Ctrl+D</kbd><span>Dark mode</span></div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main-content">
+    <!-- Mobile header -->
+    <header class="mobile-header">
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+      <div class="logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">TaskFlow</span>
+      </div>
+      <button class="theme-toggle" id="theme-toggle-mobile" aria-label="Toggle theme">
+        <span id="theme-icon-mobile">☀</span>
+      </button>
+    </header>
+
+    <!-- Task input area -->
+    <section class="input-section" aria-label="Add task">
+      <div class="input-card">
+        <div class="input-row">
+          <input
+            type="text"
+            id="task-input"
+            class="task-input"
+            placeholder="What needs to be done?"
+            maxlength="200"
+            autocomplete="off"
+            aria-label="New task title"
+          />
+          <button id="add-btn" class="add-btn" aria-label="Add task">
+            <span>+</span>
+          </button>
+        </div>
+        <div class="input-meta">
+          <select id="priority-select" class="meta-select" aria-label="Priority">
+            <option value="medium">⚡ Medium</option>
+            <option value="low">🟢 Low</option>
+            <option value="high">🔴 High</option>
+          </select>
+          <select id="category-select" class="meta-select" aria-label="Category">
+            <option value="work">Work</option>
+            <option value="personal">Personal</option>
+            <option value="health">Health</option>
+            <option value="finance">Finance</option>
+            <option value="other">Other</option>
+          </select>
+          <input type="date" id="due-date" class="meta-select date-input" aria-label="Due date" />
+          <input type="text" id="tags-input" class="meta-select" placeholder="Tags (comma sep)" aria-label="Tags" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls: search, filter, sort, bulk -->
+    <section class="controls-section" aria-label="Filter and sort">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="search-input" class="search-input" placeholder="Search tasks…" aria-label="Search tasks" />
+      </div>
+      <div class="filter-sort-row">
+        <div class="filter-tabs" role="tablist" aria-label="Filter">
+          <button class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button class="filter-tab" data-filter="active" role="tab" aria-selected="false">Active</button>
+          <button class="filter-tab" data-filter="completed" role="tab" aria-selected="false">Done</button>
+        </div>
+        <div class="sort-wrap">
+          <select id="sort-select" class="meta-select" aria-label="Sort tasks">
+            <option value="default">Sort: Default</option>
+            <option value="priority">Priority</option>
+            <option value="date">Due Date</option>
+            <option value="alpha">A → Z</option>
+            <option value="created">Newest</option>
+          </select>
+        </div>
+      </div>
+      <div class="bulk-actions">
+        <button id="bulk-clear-done" class="bulk-btn">✓ Clear Done</button>
+        <button id="bulk-delete-selected" class="bulk-btn danger">⨯ Delete Selected</button>
+      </div>
+    </section>
+
+    <!-- Task list -->
+    <section class="task-section" aria-label="Task list">
+      <ul id="task-list" class="task-list" aria-live="polite" aria-label="Tasks">
+        <!-- tasks injected here -->
+      </ul>
+      <div class="empty-state hidden" id="empty-state">
+        <div class="empty-icon">✦</div>
+        <p class="empty-title">All clear!</p>
+        <p class="empty-sub">Add a task above to get started.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile sidebar overlay -->
+  <div class="sidebar-overlay hidden" id="sidebar-overlay"></div>
+
+  <!-- SUBTASK MODAL -->
+  <div id="subtask-modal" class="modal-overlay hidden">
+    <div class="modal-card subtask-modal-card">
+      <div class="subtask-modal-header">
+        <h3>Subtasks</h3>
+        <button id="subtask-modal-close" class="icon-btn">✕</button>
+      </div>
+      <p id="subtask-task-title" class="subtask-parent-title"></p>
+      <div class="subtask-input-row">
+        <input type="text" id="subtask-input" class="task-input" placeholder="Add subtask…" />
+        <button id="subtask-add-btn" class="add-btn small">+</button>
+      </div>
+      <ul id="subtask-list" class="subtask-list"></ul>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
