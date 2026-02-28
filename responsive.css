@@ -1,0 +1,80 @@
+/**
+ * ═══════════════════════════════════════
+ * responsive.css — Mobile-First Breakpoints
+ * ═══════════════════════════════════════
+ */
+
+/* ── TABLET ── */
+@media (max-width: 960px) {
+  .main-content {
+    padding: var(--space-6) var(--space-6);
+  }
+  .input-meta-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ── MOBILE ── */
+@media (max-width: 720px) {
+  /* Sidebar off-canvas */
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+  .sidebar.is-open {
+    transform: translateX(0);
+    box-shadow: var(--card-shadow-hover);
+  }
+
+  /* Main takes full width */
+  .main-content {
+    margin-left: 0;
+    padding: var(--space-4) var(--space-4);
+    max-width: 100%;
+  }
+
+  /* Show mobile header */
+  .mobile-header { display: flex; }
+
+  /* Page heading smaller */
+  .page-title { font-size: 1.5rem; }
+
+  /* Input meta stacks */
+  .input-meta-row {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+  .meta-field--tags { grid-column: 1 / -1; }
+
+  /* Filter row stacks */
+  .filter-sort-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sort-wrap .meta-select { width: 100%; }
+
+  /* Bulk actions wrap */
+  .bulk-actions { flex-wrap: wrap; }
+
+  /* Task actions always visible on mobile */
+  .task-actions { opacity: 1; }
+
+  /* Modal full width */
+  .modal-card {
+    padding: var(--space-5);
+    max-width: none;
+    margin: var(--space-4);
+  }
+  .subtask-modal-card { margin: var(--space-4); max-width: none; }
+}
+
+/* ── SMALL MOBILE ── */
+@media (max-width: 400px) {
+  .main-content { padding: var(--space-3); }
+  .input-meta-row { grid-template-columns: 1fr; }
+  .filter-tabs { width: 100%; justify-content: stretch; }
+  .filter-tab { flex: 1; }
+  .stats-panel { gap: var(--space-1); }
+  .stat-num { font-size: 1.35rem; }
+  .task-card { padding: 12px 12px; }
+}
